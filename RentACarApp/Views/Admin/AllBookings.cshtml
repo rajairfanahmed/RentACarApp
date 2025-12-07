@@ -1,0 +1,118 @@
+﻿@model IEnumerable<RentACarApp.Models.Booking>
+
+@{
+    ViewBag.Title = "Booking Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="min-h-screen bg-bg p-6 lg:p-10">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Booking Requests</h1>
+            <p class="text-muted text-sm mt-1">Manage and track all customer reservations.</p>
+        </div>
+
+        <div class="bg-card border border-white/5 rounded-full p-1 flex">
+            <button onclick="filterTable('all')" id="btn-all" class="px-5 py-2 bg-primary text-white rounded-full text-xs font-bold shadow-lg transition-all">All</button>
+            <button onclick="filterTable('Pending')" id="btn-pending" class="px-5 py-2 text-muted hover:text-white rounded-full text-xs font-bold transition-all">Pending</button>
+            <button onclick="filterTable('Confirmed')" id="btn-confirmed" class="px-5 py-2 text-muted hover:text-white rounded-full text-xs font-bold transition-all">Confirmed</button>
+        </div>
+    </div>
+
+    <div class="bg-card border border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-white/5 text-xs uppercase tracking-wider text-muted font-bold">
+                        <th class="p-6">Booking ID</th>
+                        <th class="p-6">Customer</th>
+                        <th class="p-6">Vehicle</th>
+                        <th class="p-6">Dates</th>
+                        <th class="p-6">Status</th>
+                        <th class="p-6 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5" id="bookingTableBody">
+
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="p-6 text-center text-muted">No booking requests found.</td></tr>
+                    }
+
+                    @foreach (var item in Model)
+                    {
+                        <tr class="booking-row hover:bg-white/5 transition-colors" data-status="@item.Status">
+                            <td class="p-6 text-xs font-mono text-primary">#@item.Id</td>
+                            <td class="p-6">
+                                <p class="text-white text-sm font-bold">@item.User.FullName</p>
+                                <p class="text-muted text-[10px]">@item.User.Email</p>
+                            </td>
+                            <td class="p-6 text-sm text-white">@item.Car.Name</td>
+                            <td class="p-6 text-sm text-muted">@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd")</td>
+                            <td class="p-5">
+                                @if (item.Status == "Pending")
+                                {
+                                    <span class="px-3 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 rounded-full text-[10px] font-bold">PENDING</span>
+                                }
+                                else if (item.Status == "Confirmed")
+                                {
+                                    <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-[10px] font-bold block w-fit mb-2">ACTIVE</span>
+                                    <a href="@Url.Action("CompleteBooking", "Admin", new { id = item.Id })" onclick="return confirm('Mark this trip as completed?');" class="text-[10px] bg-green-600 hover:bg-green-500 text-white px-2 py-1 rounded border border-green-400 transition-colors block w-fit text-center">
+                                        Mark Returned
+                                    </a>
+                                }
+                                else if (item.Status == "Completed")
+                                {
+                                    <span class="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-[10px] font-bold">COMPLETED</span>
+                                }
+                                else if (item.Status == "Rejected" || item.Status == "Cancelled")
+                                {
+                                    <span class="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-[10px] font-bold">@item.Status.ToUpper()</span>
+                                }
+                                else
+                                {
+                                    <span class="px-3 py-1 bg-gray-500/10 text-gray-400 border border-gray-500/20 rounded-full text-[10px] font-bold">@item.Status.ToUpper()</span>
+                                }
+                            </td>
+                            <td class="p-6 text-right">
+                                <a href="@Url.Action("BookingDetails", "Admin", new { id = item.Id })" class="btn-luxury py-1.5 px-4 text-xs">Review</a>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable(status) {
+        const rows = document.querySelectorAll('.booking-row');
+        const btns = [document.getElementById('btn-all'), document.getElementById('btn-pending'), document.getElementById('btn-confirmed')];
+
+        btns.forEach(btn => {
+            btn.classList.remove('bg-primary', 'text-white', 'shadow-lg');
+            btn.classList.add('text-muted');
+        });
+
+        let activeBtn;
+        if (status === 'all') activeBtn = document.getElementById('btn-all');
+        else if (status === 'Pending') activeBtn = document.getElementById('btn-pending');
+        else if (status === 'Confirmed') activeBtn = document.getElementById('btn-confirmed');
+
+        if (activeBtn) {
+            activeBtn.classList.remove('text-muted');
+            activeBtn.classList.add('bg-primary', 'text-white', 'shadow-lg');
+        }
+
+        rows.forEach(row => {
+            const rowStatus = row.getAttribute('data-status');
+            if (status === 'all' || rowStatus === status) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>

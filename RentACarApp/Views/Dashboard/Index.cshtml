@@ -1,0 +1,475 @@
+﻿@*@model IEnumerable<RentACarApp.Models.Booking>
+
+    @{
+        ViewBag.Title = "My Dashboard";
+        Layout = "~/Views/Shared/_Layout.cshtml";
+
+        var currentBookings = Model.Where(b => (b.Status == "Pending" || b.Status == "Confirmed") && b.EndDate >= DateTime.Now).ToList();
+        var pastBookings = Model.Where(b => b.Status == "Completed" || (b.EndDate < DateTime.Now && b.Status != "Rejected" && b.Status != "Cancelled")).ToList();
+        var cancelledBookings = Model.Where(b => b.Status == "Rejected" || b.Status == "Cancelled").ToList();
+
+        bool isVerified = Session["IsVerified"] != null && (bool)Session["IsVerified"];
+    }
+
+    <div class="container mx-auto px-6 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+            <div class="lg:col-span-1">
+                <div class="bg-card border border-white/5 rounded-[2rem] p-6 sticky top-28">
+                    <div class="text-center mb-8 pb-8 border-b border-white/5">
+                        <div class="relative w-24 h-24 mx-auto mb-4 group">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br from-primary to-blue-800 p-1 overflow-hidden">
+                                @if (Session["UserImage"] != null && !string.IsNullOrEmpty(Session["UserImage"].ToString()))
+                                {
+                                    <img src="@Url.Content("~" + Session["UserImage"])?t=@DateTime.Now.Ticks" class="w-full h-full rounded-full object-cover border-4 border-card" alt="User">
+                                }
+                                else
+                                {
+                                    <div class="w-full h-full rounded-full bg-card flex items-center justify-center text-2xl font-bold text-white border-4 border-card">
+                                        @if (Session["UserName"] != null)
+                                        {<span>@Session["UserName"].ToString().Substring(0, 1).ToUpper()</span> }
+                                    else
+                                    { <span>U</span>}
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">@Session["UserName"]</h3>
+
+                        <div class="mt-2">
+                            @if (isVerified)
+                            {
+                                <span class="px-3 py-1 bg-green-500/20 text-green-400 border border-green-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                    <i class="fas fa-check-circle mr-1"></i> Verified Member
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                    <i class="fas fa-clock mr-1"></i> Verification Pending
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <nav class="space-y-2">
+                        <a href="@Url.Action("Index", "Dashboard")" class="flex items-center gap-4 px-4 py-3 bg-primary text-white rounded-xl transition-all shadow-lg shadow-primary/20"><i class="fas fa-car-side w-5 text-center"></i><span class="font-medium text-sm">My Bookings</span></a>
+                        <a href="@Url.Action("UserProfile", "Dashboard")" class="flex items-center gap-4 px-4 py-3 text-muted hover:text-white hover:bg-white/5 rounded-xl transition-all group"><i class="fas fa-user-cog w-5 text-center"></i><span class="font-medium text-sm">Profile Settings</span></a>
+                        <a href="@Url.Action("IdentityVerification", "Dashboard")" class="flex items-center gap-4 px-4 py-3 text-muted hover:text-white hover:bg-white/5 rounded-xl transition-all group"><i class="fas fa-id-card w-5 text-center"></i><span class="font-medium text-sm">Identity Verification</span></a>
+                        <a href="@Url.Action("BillingHistory", "Dashboard")" class="flex items-center gap-4 px-4 py-3 text-muted hover:text-white hover:bg-white/5 rounded-xl transition-all group"><i class="fas fa-file-invoice-dollar w-5 text-center"></i><span class="font-medium text-sm">Billing History</span></a>
+                        <div class="pt-4 mt-4 border-t border-white/5">
+                            <a href="@Url.Action("Logout", "Account")" class="flex items-center gap-4 px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-all"><i class="fas fa-sign-out-alt w-5 text-center"></i><span class="font-medium text-sm">Logout</span></a>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div class="flex items-center justify-between mb-8">
+                    <h1 class="text-3xl font-bold text-white">My Bookings</h1>
+
+                    <div class="bg-card border border-white/5 p-1 rounded-full flex">
+                        <button onclick="filterBookings('current')" id="btn-current" class="tab-btn px-6 py-2 bg-primary text-white rounded-full text-xs font-bold shadow-lg transition-all">Current</button>
+                        <button onclick="filterBookings('past')" id="btn-past" class="tab-btn px-6 py-2 text-muted hover:text-white rounded-full text-xs font-bold transition-all">Past</button>
+                        <button onclick="filterBookings('cancelled')" id="btn-cancelled" class="tab-btn px-6 py-2 text-muted hover:text-white rounded-full text-xs font-bold transition-all">Cancelled</button>
+                    </div>
+                </div>
+
+                <div id="view-current" class="booking-view animate-fade-in-up">
+                    @if (!currentBookings.Any())
+                    {
+                        <div class="text-center py-12 bg-card border border-white/5 rounded-[2rem]">
+                            <p class="text-muted">No active bookings.</p>
+                            <a href="@Url.Action("Index", "Fleet")" class="text-primary font-bold text-sm mt-2 inline-block">Book a Car</a>
+                        </div>
+                    }
+
+                    @foreach (var item in currentBookings)
+                    {
+                        <div class="bg-card border border-white/5 rounded-[2rem] p-6 mb-6 hover:border-primary/30 transition-all duration-300">
+                            <div class="flex flex-col md:flex-row gap-6 items-center">
+                                <div class="w-full md:w-48 h-32 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+                                    <img src="@Url.Content("~" + item.Car.ImageUrl)" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                                </div>
+                                <div class="flex-grow w-full">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <span class="text-primary text-xs font-bold uppercase tracking-wider mb-1 block">
+                                                @(item.StartDate > DateTime.Now ? "Upcoming" : "Active Rental")
+                                            </span>
+                                            <h3 class="text-xl font-bold text-white">@item.Car.Name</h3>
+                                            <p class="text-muted text-xs">Booking ID: #@item.Id</p>
+                                        </div>
+                                        @if (item.Status == "Confirmed")
+                                        {
+                                            <span class="px-3 py-1 bg-green-500/20 text-green-400 border border-green-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">Confirmed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">Pending</span>
+                                        }
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/5">
+                                        <div><span class="block text-muted text-[10px] uppercase">Pick-up</span><span class="text-sm font-medium text-white">@item.StartDate.ToString("MMM dd, yyyy")</span></div>
+                                        <div><span class="block text-muted text-[10px] uppercase">Return</span><span class="text-sm font-medium text-white">@item.EndDate.ToString("MMM dd, yyyy")</span></div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-3 w-full md:w-auto shrink-0">
+
+                                    @if (item.Status == "Pending" || (item.Status == "Confirmed" && item.StartDate > DateTime.Now))
+                                    {
+                                        <a href="@Url.Action("CancelBooking", "Dashboard", new { id = item.Id })"
+                                           onclick="return confirm('Are you sure you want to cancel? Refund will be processed.')"
+                                           class="btn-ghost py-2.5 px-6 text-xs whitespace-nowrap border-red-500/30 text-red-400 hover:bg-red-500 hover:text-white">
+                                            Cancel
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div id="view-past" class="booking-view hidden animate-fade-in-up">
+                    @if (!pastBookings.Any())
+                    {
+                        <div class="text-center py-12 bg-card border border-white/5 rounded-[2rem]">
+                            <p class="text-muted">No travel history yet.</p>
+                        </div>
+                    }
+
+                    @foreach (var item in pastBookings)
+                    {
+                        <div class="bg-card border border-white/5 rounded-[2rem] p-6 mb-6 opacity-75 hover:opacity-100 transition-opacity">
+                            <div class="flex flex-col md:flex-row gap-6 items-center">
+                                <div class="w-full md:w-48 h-32 rounded-2xl overflow-hidden relative shrink-0 grayscale">
+                                    <img src="@Url.Content("~" + item.Car.ImageUrl)" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                                </div>
+                                <div class="flex-grow w-full">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <span class="text-muted text-xs font-bold uppercase tracking-wider mb-1 block">Completed</span>
+                                            <h3 class="text-xl font-bold text-white">@item.Car.Name</h3>
+                                            <p class="text-muted text-xs">Booking ID: #@item.Id</p>
+                                        </div>
+                                        <span class="px-3 py-1 bg-white/10 text-muted border border-white/10 rounded-full text-[10px] font-bold uppercase tracking-wider">Finished</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/5">
+                                        <div><span class="block text-muted text-[10px] uppercase">Pick-up</span><span class="text-sm font-medium text-muted">@item.StartDate.ToString("MMM dd, yyyy")</span></div>
+                                        <div><span class="block text-muted text-[10px] uppercase">Return</span><span class="text-sm font-medium text-muted">@item.EndDate.ToString("MMM dd, yyyy")</span></div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-3 w-full md:w-auto shrink-0">
+                                    <a href="@Url.Action("Checkout", "Fleet", new { id = item.CarId })" class="btn-ghost py-2.5 px-6 text-xs whitespace-nowrap">Book Again</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div id="view-cancelled" class="booking-view hidden animate-fade-in-up">
+                    @if (!cancelledBookings.Any())
+                    {
+                        <div class="text-center py-12 bg-card border border-white/5 rounded-[2rem]">
+                            <div class="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-times text-red-500 text-xl"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-lg">No Cancelled Trips</h3>
+                        </div>
+                    }
+
+                    @foreach (var item in cancelledBookings)
+                    {
+                        <div class="bg-card border border-red-500/10 rounded-[2rem] p-6 mb-6">
+                            <div class="flex flex-col md:flex-row gap-6 items-center">
+                                <div class="w-full md:w-48 h-32 rounded-2xl overflow-hidden relative shrink-0 grayscale opacity-50">
+                                    <img src="@Url.Content("~" + item.Car.ImageUrl)" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                                </div>
+                                <div class="flex-grow w-full">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <span class="text-red-400 text-xs font-bold uppercase tracking-wider mb-1 block">Cancelled / Rejected</span>
+                                            <h3 class="text-xl font-bold text-white">@item.Car.Name</h3>
+                                            <p class="text-muted text-xs">Booking ID: #@item.Id</p>
+                                        </div>
+                                        <span class="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">@item.Status</span>
+                                    </div>
+                                    <div class="mt-4 pt-4 border-t border-white/5">
+                                        <p class="text-xs text-red-300">This booking was cancelled or rejected.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab Logic
+        function filterBookings(status) {
+            // Hide all sections
+            const views = document.querySelectorAll('.booking-view');
+            views.forEach(el => el.classList.add('hidden'));
+
+            // Reset buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white', 'shadow-lg');
+                btn.classList.add('text-muted');
+            });
+
+            // Show selected section
+            const selectedView = document.getElementById('view-' + status);
+            if (selectedView) selectedView.classList.remove('hidden');
+
+            // Highlight button
+            const activeBtn = document.getElementById('btn-' + status);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-muted');
+                activeBtn.classList.add('bg-primary', 'text-white', 'shadow-lg');
+            }
+        }
+    </script>*@
+
+
+@model IEnumerable<RentACarApp.Models.Booking>
+
+@{
+    ViewBag.Title = "My Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Filter Logic for View
+    var currentBookings = Model.Where(b => (b.Status == "Pending" || b.Status == "Confirmed") && b.EndDate >= DateTime.Now).ToList();
+    var pastBookings = Model.Where(b => b.Status == "Completed" || (b.EndDate < DateTime.Now && b.Status != "Rejected" && b.Status != "Cancelled")).ToList();
+    var cancelledBookings = Model.Where(b => b.Status == "Rejected" || b.Status == "Cancelled").ToList();
+
+    bool isVerified = Session["IsVerified"] != null && (bool)Session["IsVerified"];
+}
+
+<div class="container mx-auto px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+        <div class="lg:col-span-1">
+            <div class="bg-card border border-white/5 rounded-[2rem] p-6 sticky top-28">
+                <div class="text-center mb-8 pb-8 border-b border-white/5">
+                    <div class="relative w-24 h-24 mx-auto mb-4 group">
+                        <div class="w-full h-full rounded-full bg-gradient-to-br from-primary to-blue-800 p-1 overflow-hidden">
+
+                            @if (Session["UserImage"] != null && !string.IsNullOrEmpty(Session["UserImage"].ToString()))
+                            {
+                                <img src="@Url.Content("~" + Session["UserImage"])?t=@DateTime.Now.Ticks" class="w-full h-full rounded-full object-cover border-4 border-card" alt="User">
+                            }
+                            else
+                            {
+                                <div class="w-full h-full rounded-full bg-card flex items-center justify-center text-2xl font-bold text-white border-4 border-card">
+                                    @if (Session["UserName"] != null)
+                                    {<span>@Session["UserName"].ToString().Substring(0, 1).ToUpper()</span> }
+                                else
+                                { <span>U</span>}
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">@Session["UserName"]</h3>
+
+                    <div class="mt-2">
+                        @if (isVerified)
+                        {
+                            <span class="px-3 py-1 bg-green-500/20 text-green-400 border border-green-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                <i class="fas fa-check-circle mr-1"></i> Verified Member
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                <i class="fas fa-clock mr-1"></i> Verification Pending
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <nav class="space-y-2">
+                    <a href="@Url.Action("Index", "Dashboard")" class="flex items-center gap-4 px-4 py-3 bg-primary text-white rounded-xl transition-all shadow-lg shadow-primary/20"><i class="fas fa-car-side w-5 text-center"></i><span class="font-medium text-sm">My Bookings</span></a>
+                    <a href="@Url.Action("UserProfile", "Dashboard")" class="flex items-center gap-4 px-4 py-3 text-muted hover:text-white hover:bg-white/5 rounded-xl transition-all group"><i class="fas fa-user-cog w-5 text-center"></i><span class="font-medium text-sm">Profile Settings</span></a>
+                    <a href="@Url.Action("IdentityVerification", "Dashboard")" class="flex items-center gap-4 px-4 py-3 text-muted hover:text-white hover:bg-white/5 rounded-xl transition-all group"><i class="fas fa-id-card w-5 text-center"></i><span class="font-medium text-sm">Identity Verification</span></a>
+                    <a href="@Url.Action("BillingHistory", "Dashboard")" class="flex items-center gap-4 px-4 py-3 text-muted hover:text-white hover:bg-white/5 rounded-xl transition-all group"><i class="fas fa-file-invoice-dollar w-5 text-center"></i><span class="font-medium text-sm">Billing History</span></a>
+                    <div class="pt-4 mt-4 border-t border-white/5">
+                        <a href="@Url.Action("Logout", "Account")" class="flex items-center gap-4 px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-all"><i class="fas fa-sign-out-alt w-5 text-center"></i><span class="font-medium text-sm">Logout</span></a>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-3xl font-bold text-white">My Bookings</h1>
+
+                <div class="bg-card border border-white/5 p-1 rounded-full flex">
+                    <button onclick="filterBookings('current')" id="btn-current" class="tab-btn px-6 py-2 bg-primary text-white rounded-full text-xs font-bold shadow-lg transition-all">Current</button>
+                    <button onclick="filterBookings('past')" id="btn-past" class="tab-btn px-6 py-2 text-muted hover:text-white rounded-full text-xs font-bold transition-all">Past</button>
+                    <button onclick="filterBookings('cancelled')" id="btn-cancelled" class="tab-btn px-6 py-2 text-muted hover:text-white rounded-full text-xs font-bold transition-all">Cancelled</button>
+                </div>
+            </div>
+
+            <div id="view-current" class="booking-view animate-fade-in-up">
+                @if (!currentBookings.Any())
+                {
+                    <div class="text-center py-12 bg-card border border-white/5 rounded-[2rem]">
+                        <p class="text-muted">No active bookings.</p>
+                        <a href="@Url.Action("Index", "Fleet")" class="text-primary font-bold text-sm mt-2 inline-block">Book a Car</a>
+                    </div>
+                }
+
+                @foreach (var item in currentBookings)
+                {
+                    <div class="bg-card border border-white/5 rounded-[2rem] p-6 mb-6 hover:border-primary/30 transition-all duration-300">
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <div class="w-full md:w-48 h-32 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+                                <img src="@Url.Content("~" + item.Car.ImageUrl)" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                            </div>
+                            <div class="flex-grow w-full">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="text-primary text-xs font-bold uppercase tracking-wider mb-1 block">
+                                            @(item.StartDate > DateTime.Now ? "Upcoming" : "Active Rental")
+                                        </span>
+                                        <h3 class="text-xl font-bold text-white">@item.Car.Name</h3>
+                                        <p class="text-muted text-xs">Booking ID: #@item.Id</p>
+                                    </div>
+                                    @if (item.Status == "Confirmed")
+                                    {
+                                        <span class="px-3 py-1 bg-green-500/20 text-green-400 border border-green-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">Confirmed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">Pending</span>
+                                    }
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/5">
+                                    <div><span class="block text-muted text-[10px] uppercase">Pick-up</span><span class="text-sm font-medium text-white">@item.StartDate.ToString("MMM dd, yyyy")</span></div>
+                                    <div><span class="block text-muted text-[10px] uppercase">Return</span><span class="text-sm font-medium text-white">@item.EndDate.ToString("MMM dd, yyyy")</span></div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-3 w-full md:w-auto shrink-0">
+
+                                @if (item.Status == "Pending")
+                                {
+                                    <a href="@Url.Action("CancelBooking", "Dashboard", new { id = item.Id })"
+                                       onclick="return confirm('Are you sure you want to cancel? Refund will be processed.')"
+                                       class="py-2.5 px-6 text-xs whitespace-nowrap border border-red-500/30 rounded-full text-red-400 hover:bg-red-500 hover:text-white transition-all text-center font-medium">
+                                        Cancel
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="view-past" class="booking-view hidden animate-fade-in-up">
+                @if (!pastBookings.Any())
+                {
+                    <div class="text-center py-12 bg-card border border-white/5 rounded-[2rem]">
+                        <p class="text-muted">No travel history yet.</p>
+                    </div>
+                }
+
+                @foreach (var item in pastBookings)
+                {
+                    <div class="bg-card border border-white/5 rounded-[2rem] p-6 mb-6 opacity-75 hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <div class="w-full md:w-48 h-32 rounded-2xl overflow-hidden relative shrink-0 grayscale">
+                                <img src="@Url.Content("~" + item.Car.ImageUrl)" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                            </div>
+                            <div class="flex-grow w-full">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="text-muted text-xs font-bold uppercase tracking-wider mb-1 block">Completed</span>
+                                        <h3 class="text-xl font-bold text-white">@item.Car.Name</h3>
+                                        <p class="text-muted text-xs">Booking ID: #@item.Id</p>
+                                    </div>
+                                    <span class="px-3 py-1 bg-white/10 text-muted border border-white/10 rounded-full text-[10px] font-bold uppercase tracking-wider">Finished</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/5">
+                                    <div><span class="block text-muted text-[10px] uppercase">Pick-up</span><span class="text-sm font-medium text-muted">@item.StartDate.ToString("MMM dd, yyyy")</span></div>
+                                    <div><span class="block text-muted text-[10px] uppercase">Return</span><span class="text-sm font-medium text-muted">@item.EndDate.ToString("MMM dd, yyyy")</span></div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-3 w-full md:w-auto shrink-0">
+                                <a href="@Url.Action("Checkout", "Fleet", new { id = item.CarId })" class="btn-ghost py-2.5 px-6 text-xs whitespace-nowrap">Book Again</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="view-cancelled" class="booking-view hidden animate-fade-in-up">
+                @if (!cancelledBookings.Any())
+                {
+                    <div class="text-center py-12 bg-card border border-white/5 rounded-[2rem]">
+                        <div class="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-times text-red-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-white font-bold text-lg">No Cancelled Trips</h3>
+                    </div>
+                }
+
+                @foreach (var item in cancelledBookings)
+                {
+                    <div class="bg-card border border-red-500/10 rounded-[2rem] p-6 mb-6">
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <div class="w-full md:w-48 h-32 rounded-2xl overflow-hidden relative shrink-0 grayscale opacity-50">
+                                <img src="@Url.Content("~" + item.Car.ImageUrl)" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                            </div>
+                            <div class="flex-grow w-full">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="text-red-400 text-xs font-bold uppercase tracking-wider mb-1 block">Cancelled / Rejected</span>
+                                        <h3 class="text-xl font-bold text-white">@item.Car.Name</h3>
+                                        <p class="text-muted text-xs">Booking ID: #@item.Id</p>
+                                    </div>
+                                    <span class="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">@item.Status</span>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-white/5">
+                                    <p class="text-xs text-red-300">This booking was cancelled or rejected.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab Logic
+    function filterBookings(status) {
+        // Hide all sections
+        const views = document.querySelectorAll('.booking-view');
+        views.forEach(el => el.classList.add('hidden'));
+
+        // Reset buttons
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => {
+            btn.classList.remove('bg-primary', 'text-white', 'shadow-lg');
+            btn.classList.add('text-muted');
+        });
+
+        // Show selected section
+        const selectedView = document.getElementById('view-' + status);
+        if (selectedView) selectedView.classList.remove('hidden');
+
+        // Highlight button
+        const activeBtn = document.getElementById('btn-' + status);
+        if (activeBtn) {
+            activeBtn.classList.remove('text-muted');
+            activeBtn.classList.add('bg-primary', 'text-white', 'shadow-lg');
+        }
+    }
+</script>

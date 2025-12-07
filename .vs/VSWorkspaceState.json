@@ -1,0 +1,15 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\RentACarApp",
+    "\\RentACarApp\\Controllers",
+    "\\RentACarApp\\Views",
+    "\\RentACarApp\\Views\\Account",
+    "\\RentACarApp\\Views\\Admin",
+    "\\RentACarApp\\Views\\Dashboard",
+    "\\RentACarApp\\Views\\Home",
+    "\\RentACarApp\\Views\\Shared"
+  ],
+  "SelectedNode": "\\RentACarApp\\Views\\Shared\\_Layout.cshtml",
+  "PreviewInSolutionExplorer": false
+}

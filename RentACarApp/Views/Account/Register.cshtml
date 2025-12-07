@@ -1,0 +1,257 @@
+﻿@model RentACarApp.Models.User
+
+@{
+    ViewBag.Title = "Create Account";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Dark Theme Select2 Styling */
+    .select2-container--default .select2-selection--single {
+        background-color: rgba(11, 15, 25, 0.5) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 999px !important;
+        height: 50px !important;
+        display: flex;
+        align-items: center;
+        padding-left: 40px;
+    }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #F3F4F6 !important;
+            padding-left: 0;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 48px !important;
+            right: 15px !important;
+        }
+
+    .select2-dropdown {
+        background-color: #111827 !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #F3F4F6 !important;
+    }
+
+    .select2-search__field {
+        background-color: #0B0F19 !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+    }
+
+    .select2-results__option--highlighted {
+        background-color: #2563EB !important;
+    }
+</style>
+
+<div class="min-h-[85vh] flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
+             class="w-full h-full object-cover" alt="Background">
+        <div class="absolute inset-0 bg-gradient-to-t from-bg via-bg/90 to-bg/80"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-lg bg-card/90 backdrop-blur-xl border border-white/10 rounded-[2rem] p-10 shadow-2xl animate-fade-in-up">
+
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-white mb-2">Create Your Account</h2>
+            <p class="text-muted text-sm">Join PakLuxe and start your premium journey.</p>
+        </div>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-3 mb-6 flex items-center gap-3">
+                <i class="fas fa-exclamation-circle text-red-500"></i>
+                <span class="text-red-400 text-sm font-medium">@ViewBag.Message</span>
+            </div>
+        }
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "space-y-5" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div>
+                <label class="text-xs font-bold text-muted uppercase tracking-wide mb-2 block">Full Name</label>
+                <div class="relative group">
+                    <i class="far fa-user absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors z-10"></i>
+                    @Html.TextBoxFor(m => m.FullName, new { @class = "input-luxury pl-11 bg-bg/50 focus:bg-bg transition-colors w-full", placeholder = "Enter your full name", required = "required" })
+                </div>
+                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-red-500 text-xs mt-1 block" })
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-muted uppercase tracking-wide mb-2 block">Email Address</label>
+                <div class="relative group">
+                    <i class="far fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors z-10"></i>
+                    @Html.TextBoxFor(m => m.Email, new { @class = "input-luxury pl-11 bg-bg/50 focus:bg-bg transition-colors w-full", placeholder = "name@example.com", type = "email", required = "required" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-red-500 text-xs mt-1 block" })
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-muted uppercase tracking-wide mb-2 block">Phone Number</label>
+                <div class="relative group">
+                    <i class="fas fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors z-10"></i>
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "input-luxury pl-11 bg-bg/50 focus:bg-bg transition-colors w-full", placeholder = "0300 1234567", required = "required" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-red-500 text-xs mt-1 block" })
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-muted uppercase tracking-wide mb-2 block">City</label>
+                <div class="relative group">
+                    <i class="fas fa-map-marker-alt absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors z-10"></i>
+                    <select name="City" class="js-select2 input-luxury pl-11 w-full" required>
+                        <option></option>
+                        <option value="Islamabad">Islamabad</option>
+                        <option value="Karachi">Karachi</option>
+                        <option value="Lahore">Lahore</option>
+                        <option value="Rawalpindi">Rawalpindi</option>
+                        <option value="Faisalabad">Faisalabad</option>
+                        <option value="Multan">Multan</option>
+                        <option value="Peshawar">Peshawar</option>
+                        <option value="Quetta">Quetta</option>
+                        <option value="Sialkot">Sialkot</option>
+                        <option value="Gujranwala">Gujranwala</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Bahawalpur">Bahawalpur</option>
+                        <option value="Sargodha">Sargodha</option>
+                        <option value="Abbottabad">Abbottabad</option>
+                        <option value="Sukkur">Sukkur</option>
+                        <option value="Jhang">Jhang</option>
+                        <option value="Sheikhupura">Sheikhupura</option>
+                        <option value="Larkana">Larkana</option>
+                        <option value="Gujrat">Gujrat</option>
+                        <option value="Mardan">Mardan</option>
+                        <option value="Kasur">Kasur</option>
+                        <option value="Rahim Yar Khan">Rahim Yar Khan</option>
+                        <option value="Sahiwal">Sahiwal</option>
+                        <option value="Okara">Okara</option>
+                        <option value="Wah Cantonment">Wah Cantonment</option>
+                        <option value="Dera Ghazi Khan">Dera Ghazi Khan</option>
+                        <option value="Mirpur Khas">Mirpur Khas</option>
+                        <option value="Nawabshah">Nawabshah</option>
+                        <option value="Mingora">Mingora</option>
+                        <option value="Chiniot">Chiniot</option>
+                        <option value="Kamoke">Kamoke</option>
+                        <option value="Mandi Bahauddin">Mandi Bahauddin</option>
+                        <option value="Jhelum">Jhelum</option>
+                        <option value="Sadiqabad">Sadiqabad</option>
+                        <option value="Khanewal">Khanewal</option>
+                        <option value="Hafizabad">Hafizabad</option>
+                        <option value="Kohat">Kohat</option>
+                        <option value="Muzaffargarh">Muzaffargarh</option>
+                        <option value="Khanpur">Khanpur</option>
+                        <option value="Gojra">Gojra</option>
+                        <option value="Bahawalnagar">Bahawalnagar</option>
+                        <option value="Muridke">Muridke</option>
+                        <option value="Pakpattan">Pakpattan</option>
+                        <option value="Khairpur">Khairpur</option>
+                        <option value="Vihari">Vihari</option>
+                        <option value="Jaranwala">Jaranwala</option>
+                        <option value="Kamalia">Kamalia</option>
+                        <option value="Kot Addu">Kot Addu</option>
+                        <option value="Nowshera">Nowshera</option>
+                        <option value="Swabi">Swabi</option>
+                        <option value="Khushab">Khushab</option>
+                        <option value="Dera Ismail Khan">Dera Ismail Khan</option>
+                        <option value="Chaman">Chaman</option>
+                        <option value="Charsadda">Charsadda</option>
+                        <option value="Kandhkot">Kandhkot</option>
+                        <option value="Chishtian">Chishtian</option>
+                        <option value="Hasilpur">Hasilpur</option>
+                        <option value="Attock">Attock</option>
+                        <option value="Muzaffarabad">Muzaffarabad</option>
+                        <option value="Mianwali">Mianwali</option>
+                        <option value="Jalalpur Jattan">Jalalpur Jattan</option>
+                        <option value="Bhakkar">Bhakkar</option>
+                        <option value="Zhob">Zhob</option>
+                        <option value="Dipalpur">Dipalpur</option>
+                        <option value="Kharian">Kharian</option>
+                        <option value="Mian Channu">Mian Channu</option>
+                        <option value="Bhalwal">Bhalwal</option>
+                        <option value="Jamshoro">Jamshoro</option>
+                        <option value="Pattoki">Pattoki</option>
+                        <option value="Haripur">Haripur</option>
+                        <option value="Kahror Pakka">Kahror Pakka</option>
+                        <option value="Toba Tek Singh">Toba Tek Singh</option>
+                        <option value="Samundri">Samundri</option>
+                        <option value="Shakargarh">Shakargarh</option>
+                        <option value="Sambrial">Sambrial</option>
+                        <option value="Shujaabad">Shujaabad</option>
+                        <option value="Hujra Shah Muqeem">Hujra Shah Muqeem</option>
+                        <option value="Kabirwala">Kabirwala</option>
+                        <option value="Mansehra">Mansehra</option>
+                        <option value="Lala Musa">Lala Musa</option>
+                        <option value="Chunian">Chunian</option>
+                        <option value="Nankana Sahib">Nankana Sahib</option>
+                        <option value="Bannu">Bannu</option>
+                        <option value="Pasrur">Pasrur</option>
+                        <option value="Timargara">Timargara</option>
+                        <option value="Parachinar">Parachinar</option>
+                        <option value="Chenab Nagar">Chenab Nagar</option>
+                        <option value="Gwadar">Gwadar</option>
+                        <option value="Abdul Hakim">Abdul Hakim</option>
+                        <option value="Hassan Abdal">Hassan Abdal</option>
+                        <option value="Tank">Tank</option>
+                        <option value="Hangu">Hangu</option>
+                        <option value="Risalpur">Risalpur</option>
+                        <option value="Karak">Karak</option>
+                        <option value="Kundian">Kundian</option>
+                        <option value="Umarkot">Umarkot</option>
+                        <option value="Chitral">Chitral</option>
+                        <option value="Dainyor">Dainyor</option>
+                        <option value="Kulachi">Kulachi</option>
+                        <option value="Kalat">Kalat</option>
+                        <option value="Kotli">Kotli</option>
+                        <option value="Gilgit">Gilgit</option>
+                        <option value="Narowal">Narowal</option>
+                        <option value="Khairpur Tamewali">Khairpur Tamewali</option>
+                        <option value="Chakwal">Chakwal</option>
+                        <option value="Bhiria City">Bhiria City</option>
+                        <option value="Murree">Murree</option>
+                    </select>
+                </div>
+                @Html.ValidationMessageFor(m => m.City, "", new { @class = "text-red-500 text-xs mt-1 block" })
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-muted uppercase tracking-wide mb-2 block">Password</label>
+                <div class="relative group">
+                    <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors z-10"></i>
+                    @Html.PasswordFor(m => m.Password, new { @class = "input-luxury pl-11 bg-bg/50 focus:bg-bg transition-colors w-full", placeholder = "Create a password", required = "required" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-red-500 text-xs mt-1 block" })
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-muted uppercase tracking-wide mb-2 block">Confirm Password</label>
+                <div class="relative group">
+                    <i class="fas fa-check-circle absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors z-10"></i>
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "input-luxury pl-11 bg-bg/50 focus:bg-bg transition-colors w-full", placeholder = "Confirm your password", required = "required" })
+                </div>
+                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-red-500 text-xs mt-1 block font-medium" })
+            </div>
+
+            <button type="submit" class="btn-luxury w-full py-4 mt-4 text-base shadow-[0_4px_20px_rgba(37,99,235,0.4)] hover:shadow-[0_6px_25px_rgba(37,99,235,0.6)]">
+                Register
+            </button>
+        }
+
+        <p class="text-center text-sm text-muted mt-8">
+            Already have an account? <a href="@Url.Action("Login", "Account")" class="text-white font-bold hover:text-primary transition-colors">Sign In</a>
+        </p>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('.js-select2').select2({
+            placeholder: "Select your city",
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>

@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - VeloCity Admin</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F3460',      // Deep Blue
+                        sky: '#1E90FF',          // Primary Light (Hover)
+                        emerald: '#10B981',      // Success
+                        amber: '#F59E0B',        // Warning
+                        red: '#EF4444',          // Danger
+                        slate: '#F8FAFC',        // Background
+                        dark: '#16213E',         // Text Primary
+                        grey: '#64748B',         // Text Secondary
+                        border: '#E2E8F0',       // Borders
+                        sidebar: '#1a1c23',      // Dark Sidebar
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+
+        /* Smooth Scrollbar for Content */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #94a3b8;
+            }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-slate text-dark">
+
+    <aside class="w-64 bg-primary text-white flex-shrink-0 flex flex-col transition-all duration-300 shadow-xl z-20">
+        <div class="h-20 flex items-center px-8 border-b border-white/10">
+            <a href="#" class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-sky rounded-lg flex items-center justify-center font-bold text-white">V</div>
+                <span class="font-heading font-bold text-xl tracking-tight">Velo<span class="text-sky">City</span></span>
+            </a>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+            <p class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Menu</p>
+
+            <a href="@Url.Action("Dashboard", "Admin")"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group @(ViewBag.Title == "Admin Dashboard" ? "bg-sky text-white shadow-lg shadow-sky/20" : "text-gray-300 hover:bg-white/10 hover:text-white")">
+                <i class="fas fa-th-large w-5 text-center"></i>
+                <span class="font-medium text-sm">Dashboard</span>
+            </a>
+
+            <a href="@Url.Action("Fleet", "Admin")"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group @(ViewBag.Title == "Fleet Management" ? "bg-sky text-white shadow-lg shadow-sky/20" : "text-gray-300 hover:bg-white/10 hover:text-white")">
+                <i class="fas fa-car w-5 text-center"></i>
+                <span class="font-medium text-sm">Fleet</span>
+            </a>
+
+            <a href="@Url.Action("Bookings", "Admin")"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group @(ViewBag.Title == "Booking Management" ? "bg-sky text-white shadow-lg shadow-sky/20" : "text-gray-300 hover:bg-white/10 hover:text-white")">
+                <i class="fas fa-calendar-check w-5 text-center"></i>
+                <span class="font-medium text-sm">Bookings</span>
+            </a>
+
+            <a href="@Url.Action("Customers", "Admin")"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group @(ViewBag.Title == "Customer Management" ? "bg-sky text-white shadow-lg shadow-sky/20" : "text-gray-300 hover:bg-white/10 hover:text-white")">
+                <i class="fas fa-users w-5 text-center"></i>
+                <span class="font-medium text-sm">Customers</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <a href="@Url.Action("Index", "Home")" class="flex items-center gap-3 px-4 py-3 text-gray-300 hover:text-white hover:bg-red/20 hover:text-red rounded-xl transition-all">
+                <i class="fas fa-sign-out-alt w-5 text-center"></i>
+                <span class="font-medium text-sm">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+
+        <header class="h-20 bg-white border-b border-border flex items-center justify-between px-8 z-10">
+            <h2 class="text-xl font-heading font-bold text-dark">@ViewBag.Title</h2>
+
+            <div class="flex items-center gap-6">
+                <button class="relative text-grey hover:text-primary transition-colors">
+                    <i class="far fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red rounded-full border-2 border-white"></span>
+                </button>
+
+                <div class="flex items-center gap-3 border-l border-border pl-6">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-dark">Admin User</p>
+                        <p class="text-xs text-grey">Super Admin</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-slate border border-border flex items-center justify-center text-primary font-bold">
+                        AD
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate p-8">
+            @RenderBody()
+        </main>
+
+    </div>
+
+</body>
+</html>

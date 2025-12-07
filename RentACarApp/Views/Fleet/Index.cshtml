@@ -1,0 +1,121 @@
+﻿@model IEnumerable<RentACarApp.Models.Car>
+
+@{
+    ViewBag.Title = "Our Fleet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Smooth Filter Animations */
+    .car-item {
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: scale(1);
+        opacity: 1;
+    }
+
+        .car-item.hide {
+            transform: scale(0.9);
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            pointer-events: none;
+            position: absolute; /* Takes it out of flow */
+        }
+</style>
+
+<div class="pt-10 pb-20 container mx-auto px-6">
+    <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Explore Our Collection</h1>
+        <p class="text-muted max-w-2xl mx-auto">Select from our exclusive range of the world's finest automobiles.</p>
+
+        <div class="flex flex-wrap justify-center gap-3 mt-8">
+            <button onclick="filterFleet('all')" class="filter-btn btn-luxury px-8 transition-all" id="btn-all">All</button>
+            <button onclick="filterFleet('Economy')" class="filter-btn btn-ghost px-8 transition-all" id="btn-Economy">Economy</button>
+            <button onclick="filterFleet('Hatchback')" class="filter-btn btn-ghost px-8 transition-all" id="btn-Hatchback">Hatchback</button>
+            <button onclick="filterFleet('Sedan')" class="filter-btn btn-ghost px-8 transition-all" id="btn-Sedan">Sedan</button>
+            <button onclick="filterFleet('SUV')" class="filter-btn btn-ghost px-8 transition-all" id="btn-SUV">SUV</button>
+            <button onclick="filterFleet('Luxury')" class="filter-btn btn-ghost px-8 transition-all" id="btn-Luxury">Luxury</button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative transition-all" id="fleet-grid">
+
+        @if (!Model.Any())
+        {
+            <div class="col-span-3 text-center py-20">
+                <p class="text-muted text-lg">No vehicles available at the moment.</p>
+            </div>
+        }
+
+        @foreach (var car in Model)
+        {
+            // Add 'car-item' class and 'data-category' attribute for filtering
+            <div class="car-card group car-item" data-category="@car.Category">
+                <div class="h-60 overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent z-10"></div>
+                    <img src="@car.ImageUrl" class="w-full h-full object-cover" alt="@car.Name" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
+                    <div class="absolute top-4 right-4 z-20 bg-black/40 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full border border-white/10">
+                        @car.Category.ToUpper()
+                    </div>
+                </div>
+
+                <div class="p-6 relative z-20">
+                    <h3 class="text-xl font-bold text-white mb-1">@car.Name</h3>
+                    <p class="text-muted text-xs mb-4">@car.Brand • @car.ModelYear</p>
+
+                    <div class="flex items-center gap-4 text-xs text-muted mb-6 border-b border-white/5 pb-4">
+                        <span><i class="fas fa-user text-primary mr-1"></i> @car.Seats</span>
+                        <span><i class="fas fa-gas-pump text-primary mr-1"></i> @car.FuelType</span>
+                        <span><i class="fas fa-cogs text-primary mr-1"></i> @car.Transmission</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xl font-bold text-white">Rs @car.DailyRate.ToString("N0")</span>
+                            <span class="text-xs text-muted">/ day</span>
+                        </div>
+                        <a href="@Url.Action("Details", "Fleet", new { id = car.Id })" class="btn-luxury px-6 py-2 text-xs">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function filterFleet(category) {
+        const items = document.querySelectorAll('.car-item');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        // 1. Update Button Styles (Active State)
+        buttons.forEach(btn => {
+            // Reset all to Ghost style
+            btn.classList.remove('btn-luxury');
+            btn.classList.add('btn-ghost');
+
+            // Check if this is the clicked button
+            if (btn.id === 'btn-' + category) {
+                btn.classList.remove('btn-ghost');
+                btn.classList.add('btn-luxury');
+            }
+        });
+
+        // 2. Filter Items Logic
+        items.forEach(item => {
+            // Get category from data attribute
+            const itemCategory = item.getAttribute('data-category');
+
+            // Logic: If 'all', show everything.
+            // Else, check if the item category INCLUDES the filter word
+            if (category === 'all' || itemCategory.includes(category)) {
+                item.classList.remove('hide');
+            } else {
+                item.classList.add('hide');
+            }
+        });
+    }
+</script>

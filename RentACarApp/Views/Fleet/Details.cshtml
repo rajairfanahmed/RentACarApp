@@ -1,0 +1,435 @@
+﻿@model RentACarApp.Models.Car
+
+@{
+    ViewBag.Title = Model.Name;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Main Gallery Styles */
+    .gallery-thumb {
+        opacity: 0.6;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 2px solid transparent;
+    }
+
+        .gallery-thumb:hover, .gallery-thumb.active {
+            opacity: 1;
+            border-color: #2563EB;
+            transform: scale(1.05);
+        }
+
+    /* Lightbox Modal */
+    .lightbox {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.95);
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .lightbox-content {
+        max-width: 90%;
+        max-height: 80vh;
+        border-radius: 8px;
+        box-shadow: 0 0 50px rgba(37, 99, 235, 0.3);
+        animation: zoomIn 0.3s;
+    }
+
+    /* Navigation Buttons */
+    .lb-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        padding: 20px;
+        transition: 0.3s;
+        user-select: none;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .lb-btn:hover {
+            background: rgba(37, 99, 235, 0.8);
+        }
+
+    .prev {
+        left: 20px;
+    }
+
+    .next {
+        right: 20px;
+    }
+
+    .close {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        color: #f1f1f1;
+        font-size: 50px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .close:hover {
+            color: #ef4444;
+        }
+
+    @@keyframes zoomIn {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Other Styles */
+    .tab-btn {
+        position: relative;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .tab-btn.active {
+            color: #fff;
+            border-bottom-color: #2563EB;
+        }
+
+    .tab-content {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .map-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid rgba(255,255,255,0.1);
+        margin-top: 15px;
+    }
+
+        .map-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            filter: invert(90%) hue-rotate(180deg) contrast(90%);
+        }
+
+    .input-error {
+        border: 1px solid #ef4444 !important;
+        box-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+    }
+
+    select option {
+        background-color: #111827 !important;
+        color: #F3F4F6 !important;
+        padding: 10px;
+    }
+</style>
+
+<div id="myLightbox" class="lightbox">
+    <span class="close" onclick="closeLightbox()">×</span>
+    <div class="lb-btn prev" onclick="changeSlide(-1)">❮</div>
+    <img class="lightbox-content" id="lightboxImg">
+    <div class="lb-btn next" onclick="changeSlide(1)">❯</div>
+    <p id="lb-counter" class="text-gray-400 mt-4 text-sm tracking-widest">1 / 5</p>
+</div>
+
+<div class="container mx-auto px-6 py-12">
+    <div class="flex items-center gap-2 text-sm text-muted mb-8">
+        <a href="@Url.Action("Index", "Home")" class="hover:text-primary transition-colors">Home</a>
+        <span class="text-white/20">/</span>
+        <a href="@Url.Action("Index", "Fleet")" class="hover:text-primary transition-colors">Collection</a>
+        <span class="text-white/20">/</span>
+        <span class="text-white">@Model.Name</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+        <div class="lg:col-span-2">
+            <div class="mb-6">
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">@Model.Name</h1>
+                <p class="text-muted text-lg">Experience the pinnacle of automotive luxury.</p>
+            </div>
+
+            <div class="relative rounded-3xl overflow-hidden mb-4 group shadow-2xl border border-white/5 cursor-pointer">
+                <img id="mainImage" src="@Url.Content("~" + Model.ImageUrl)" class="w-full h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
+                     onclick="openLightbox(0)" alt="@Model.Name">
+                <div class="absolute top-6 right-6 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-xs font-bold text-white uppercase tracking-wider">
+                    @Model.Category
+                </div>
+            </div>
+
+            <div class="flex gap-4 overflow-x-auto pb-4 mb-8">
+                <div class="w-24 h-24 rounded-xl overflow-hidden border border-white/10 shrink-0 gallery-thumb active"
+                     onclick="updateMainImage(0)">
+                    <img src="@Url.Content("~" + Model.ImageUrl)" class="w-full h-full object-cover">
+                </div>
+
+                @if (Model.CarImages != null && Model.CarImages.Any())
+                {
+                    int index = 1;
+                    foreach (var img in Model.CarImages)
+                    {
+                        <div class="w-24 h-24 rounded-xl overflow-hidden border border-white/10 shrink-0 gallery-thumb"
+                             onclick="updateMainImage(@index)">
+                            <img src="@Url.Content("~" + img.ImageUrl)" class="w-full h-full object-cover">
+                        </div>
+                        index++;
+                    }
+                }
+            </div>
+
+            <div class="border-b border-white/10 mb-8">
+                <div class="flex gap-8">
+                    <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active pb-4 border-b-2 border-primary text-white font-medium text-sm">Overview</button>
+                    <button onclick="switchTab('specs')" id="tab-specs" class="tab-btn pb-4 border-b-2 border-transparent text-muted hover:text-white transition-colors text-sm font-medium">Specifications</button>
+                    <button onclick="switchTab('features')" id="tab-features" class="tab-btn pb-4 border-b-2 border-transparent text-muted hover:text-white transition-colors text-sm font-medium">Features</button>
+                </div>
+            </div>
+
+            <div id="content-overview" class="tab-content">
+                <div class="text-muted leading-relaxed mb-8">
+                    <p class="mb-4">The @Model.Name defines a new era of luxury. Designed for those who demand excellence, this vehicle combines performance with unparalleled comfort.</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="p-4 bg-card rounded-2xl border border-white/5 text-center">
+                        <i class="fas fa-cogs text-primary text-2xl mb-2"></i>
+                        <h4 class="text-white font-bold">@Model.Transmission</h4>
+                        <span class="text-xs text-muted">Transmission</span>
+                    </div>
+                    <div class="p-4 bg-card rounded-2xl border border-white/5 text-center">
+                        <i class="fas fa-gas-pump text-primary text-2xl mb-2"></i>
+                        <h4 class="text-white font-bold">@Model.FuelType</h4>
+                        <span class="text-xs text-muted">Fuel Type</span>
+                    </div>
+                    <div class="p-4 bg-card rounded-2xl border border-white/5 text-center">
+                        <i class="fas fa-chair text-primary text-2xl mb-2"></i>
+                        <h4 class="text-white font-bold">@Model.Seats</h4>
+                        <span class="text-xs text-muted">Seats</span>
+                    </div>
+                    <div class="p-4 bg-card rounded-2xl border border-white/5 text-center">
+                        <i class="fas fa-calendar text-primary text-2xl mb-2"></i>
+                        <h4 class="text-white font-bold">@Model.ModelYear</h4>
+                        <span class="text-xs text-muted">Model</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-specs" class="tab-content hidden">
+                <div class="bg-card p-6 rounded-2xl border border-white/5">
+                    <h3 class="text-white font-bold mb-4 text-lg">Technical Details</h3>
+                    <ul class="space-y-4 text-sm text-muted">
+                        <li class="flex justify-between border-b border-white/5 pb-2"><span>Transmission</span> <span class="text-white">@Model.Transmission</span></li>
+                        <li class="flex justify-between border-b border-white/5 pb-2"><span>Fuel Type</span> <span class="text-white">@Model.FuelType</span></li>
+                        <li class="flex justify-between border-b border-white/5 pb-2"><span>Seating Capacity</span> <span class="text-white">@Model.Seats Persons</span></li>
+                        <li class="flex justify-between pt-2"><span>Model Year</span> <span class="text-white">@Model.ModelYear</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="content-features" class="tab-content hidden">
+                <h3 class="text-white font-bold mb-4 text-lg">Included Features</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    @if (Model.HasAC)
+                    {<div class="flex items-center gap-3 text-muted bg-white/5 p-3 rounded-xl"><i class="fas fa-check-circle text-primary"></i> Air Conditioning</div>}
+                    @if (Model.HasGPS)
+                    {<div class="flex items-center gap-3 text-muted bg-white/5 p-3 rounded-xl"><i class="fas fa-check-circle text-primary"></i> GPS Navigation</div>}
+                    @if (Model.HasBluetooth)
+                    {<div class="flex items-center gap-3 text-muted bg-white/5 p-3 rounded-xl"><i class="fas fa-check-circle text-primary"></i> Bluetooth Audio</div>}
+                    @if (Model.HasSunroof)
+                    {<div class="flex items-center gap-3 text-muted bg-white/5 p-3 rounded-xl"><i class="fas fa-check-circle text-primary"></i> Panoramic Sunroof</div>}
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-1">
+            <div class="sticky top-28 bg-card border border-white/10 rounded-[2rem] p-8 shadow-2xl">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <span class="text-muted text-xs uppercase tracking-wide">Daily Rate</span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-3xl font-bold text-white">Rs @Model.DailyRate.ToString("N0")</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1 text-primary">
+                        <i class="fas fa-star text-xs"></i><i class="fas fa-star text-xs"></i><i class="fas fa-star text-xs"></i><i class="fas fa-star text-xs"></i><i class="fas fa-star text-xs"></i>
+                    </div>
+                </div>
+
+                <form id="bookingForm" action="@Url.Action("Checkout", "Fleet")" method="get" class="space-y-5">
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div>
+                        <label class="text-xs text-muted font-bold ml-3 mb-1.5 block">Pick-up Location <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <i class="fas fa-map-marker-alt absolute left-4 top-1/2 -translate-y-1/2 text-primary z-10"></i>
+                            <input type="text" name="Location" id="locationInput"
+                                   value="@ViewBag.Location"
+                                   class="input-luxury pl-11 w-full bg-bg text-white" placeholder="Enter City (e.g. Islamabad)" required onkeyup="updateMap(this.value)">
+                        </div>
+                        <div class="map-container">
+                            <iframe id="googleMap" src="https://maps.google.com/maps?q=Pakistan&t=&z=5&ie=UTF8&iwloc=&output=embed"></iframe>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-muted font-bold ml-3 mb-1.5 block">Start Date <span class="text-red-500">*</span></label>
+                            <input type="text" name="StartDate" id="startDate"
+                                   value="@ViewBag.Start"
+                                   class="input-luxury datepicker bg-bg text-sm w-full" placeholder="Select Date" required>
+                        </div>
+                        <div>
+                            <label class="text-xs text-muted font-bold ml-3 mb-1.5 block">End Date <span class="text-red-500">*</span></label>
+                            <input type="text" name="EndDate" id="endDate"
+                                   value="@ViewBag.End"
+                                   class="input-luxury datepicker bg-bg text-sm w-full" placeholder="Select Date" required>
+                        </div>
+                    </div>
+                    <button type="button" onclick="validateAndSubmit()" class="btn-luxury w-full py-4 text-sm uppercase tracking-widest shadow-lg shadow-primary/25 mt-4">Proceed to Checkout</button>
+                    <p class="text-center text-xs text-muted mt-4">You won't be charged yet.</p>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Collect Images
+    const images = [
+        "@Url.Content("~" + Model.ImageUrl)", // Main Image
+        @if (Model.CarImages != null) {
+            foreach (var img in Model.CarImages) {
+                @:"@Url.Content("~" + img.ImageUrl)",
+            }
+        }
+    ];
+
+    let currentIndex = 0;
+
+    // Update Main Image (without opening lightbox)
+    function updateMainImage(index) {
+        currentIndex = index;
+        document.getElementById("mainImage").src = images[index];
+
+        // Highlight active thumbnail
+        const thumbs = document.querySelectorAll('.gallery-thumb');
+        thumbs.forEach(t => t.classList.remove('active'));
+        thumbs[index].classList.add('active');
+    }
+
+    // Open Lightbox
+    function openLightbox(index) {
+        currentIndex = index;
+        document.getElementById("myLightbox").style.display = "flex";
+        updateLightboxImage();
+    }
+
+    // Close Lightbox
+    function closeLightbox() {
+        document.getElementById("myLightbox").style.display = "none";
+    }
+
+    // Next/Prev
+    function changeSlide(n) {
+        currentIndex += n;
+        if (currentIndex >= images.length) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = images.length - 1;
+        updateLightboxImage();
+    }
+
+    function updateLightboxImage() {
+        document.getElementById("lightboxImg").src = images[currentIndex];
+        document.getElementById("lb-counter").innerText = (currentIndex + 1) + " / " + images.length;
+    }
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', function(event) {
+        if(document.getElementById("myLightbox").style.display === "flex"){
+            if (event.key === "ArrowLeft") changeSlide(-1);
+            if (event.key === "ArrowRight") changeSlide(1);
+            if (event.key === "Escape") closeLightbox();
+        }
+    });
+
+    // --- Existing Scripts ---
+    let timeout = null;
+    function updateMap(location) {
+        if (timeout) clearTimeout(timeout);
+        timeout = setTimeout(() => {
+            const mapFrame = document.getElementById('googleMap');
+            if (location.length > 2) {
+                mapFrame.src = "https://maps.google.com/maps?q=" + encodeURIComponent(location) + "&t=&z=13&ie=UTF8&iwloc=&output=embed";
+            }
+        }, 800);
+    }
+
+    function validateAndSubmit() {
+        const location = document.getElementById('locationInput');
+        const startDate = document.getElementById('startDate');
+        const endDate = document.getElementById('endDate');
+        let isValid = true;
+        location.classList.remove('input-error'); startDate.classList.remove('input-error'); endDate.classList.remove('input-error');
+        if (!location.value.trim()) { location.classList.add('input-error'); isValid = false; }
+        if (!startDate.value.trim()) { startDate.classList.add('input-error'); isValid = false; }
+        if (!endDate.value.trim()) { endDate.classList.add('input-error'); isValid = false; }
+        if (isValid) document.getElementById('bookingForm').submit();
+    }
+
+    function switchTab(tabName) {
+        const contents = document.querySelectorAll('.tab-content');
+        const buttons = document.querySelectorAll('.tab-btn');
+        contents.forEach(c => c.classList.add('hidden'));
+        buttons.forEach(b => { b.classList.remove('active', 'border-primary', 'text-white'); b.classList.add('border-transparent', 'text-muted'); });
+        document.getElementById('content-' + tabName).classList.remove('hidden');
+        document.getElementById('tab-' + tabName).classList.add('active', 'border-primary', 'text-white');
+        document.getElementById('tab-' + tabName).classList.remove('border-transparent', 'text-muted');
+    }
+
+    // Load Map if value exists (Auto-Fill Case)
+    window.onload = function() {
+        const loc = document.getElementById('locationInput').value;
+        if(loc) updateMap(loc);
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof flatpickr !== 'undefined') { flatpickr(".datepicker", { theme: "dark", minDate: "today", disableMobile: "true", animate: true }); }
+    });
+</script>

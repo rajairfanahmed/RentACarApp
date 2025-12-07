@@ -1,0 +1,134 @@
+﻿@model RentACarApp.Models.Document
+@{
+    ViewBag.Title = "Identity Verification";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    // Fetch existing documents from ViewBag (which we will populate in Controller)
+    var existingDocs = ViewBag.ExistingDocs as List<RentACarApp.Models.Document>;
+}
+
+<div class="container mx-auto px-6 py-12">
+    <div class="max-w-4xl mx-auto mb-10">
+        <a href="@Url.Action("Index", "Dashboard")" class="text-muted hover:text-white text-sm mb-4 inline-block transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+        <h1 class="text-3xl font-bold text-white">Identity Verification</h1>
+        <p class="text-muted mt-2">To ensure safety, please upload your valid Driving License and CNIC.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="max-w-4xl mx-auto bg-green-500/10 border border-green-500/20 text-green-400 p-4 rounded-xl mb-6 font-medium text-sm flex items-center gap-3">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="max-w-4xl mx-auto bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl mb-6 font-medium text-sm flex items-center gap-3">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+        </div>
+    }
+
+    @if (existingDocs != null && existingDocs.Any())
+    {
+        <div class="max-w-4xl mx-auto mb-10">
+            <h3 class="text-xl font-bold text-white mb-4">Submitted Documents</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @foreach (var doc in existingDocs)
+                {
+                    <div class="bg-card border border-white/5 rounded-xl p-4 flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-lg overflow-hidden border border-white/10 relative">
+                            <img src="@doc.ImagePath" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <p class="text-white font-bold text-sm">@doc.DocumentType.Replace("_", " ")</p>
+                            <p class="text-xs text-muted mt-1">
+                                Status:
+                                @if (doc.Status == "Approved")
+                                {<span class="text-green-400 font-bold">Approved</span> }
+                                else if (doc.Status == "Rejected")
+                                { <span class="text-red-400 font-bold">Rejected</span> }
+                                else
+                                { <span class="text-yellow-400 font-bold">Pending</span>}
+                            </p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @using (Html.BeginForm("IdentityVerification", "Dashboard", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div class="bg-card border border-white/5 rounded-[2rem] p-8 animate-fade-in-up">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-white">CNIC (Smart Card)</h3>
+                    <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                        Upload New
+                    </span>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-muted uppercase tracking-wide mb-3">Front Side</label>
+                    <div class="border-2 border-dashed border-white/10 rounded-2xl p-8 text-center hover:border-primary/50 hover:bg-white/5 transition-all cursor-pointer group relative">
+                        <input type="file" name="cnicFront" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".jpg,.jpeg,.png,.pdf" onchange="showFileName(this, 'lbl-cnic-front')">
+                        <div class="w-12 h-12 bg-bg rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-cloud-upload-alt text-primary text-xl"></i>
+                        </div>
+                        <p class="text-sm text-white font-medium" id="lbl-cnic-front">Click to upload</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-muted uppercase tracking-wide mb-3">Back Side</label>
+                    <div class="border-2 border-dashed border-white/10 rounded-2xl p-8 text-center hover:border-primary/50 hover:bg-white/5 transition-all cursor-pointer group relative">
+                        <input type="file" name="cnicBack" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".jpg,.jpeg,.png,.pdf" onchange="showFileName(this, 'lbl-cnic-back')">
+                        <div class="w-12 h-12 bg-bg rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-cloud-upload-alt text-primary text-xl"></i>
+                        </div>
+                        <p class="text-sm text-white font-medium" id="lbl-cnic-back">Click to upload</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-card border border-white/5 rounded-[2rem] p-8 animate-fade-in-up" style="animation-delay: 0.1s;">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-white">Driving License</h3>
+                    <span class="px-3 py-1 bg-red-500/20 text-red-400 border border-red-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                        Required
+                    </span>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-muted uppercase tracking-wide mb-3">Front Side</label>
+                    <div class="border-2 border-dashed border-white/10 rounded-2xl p-8 text-center hover:border-primary/50 hover:bg-white/5 transition-all cursor-pointer group relative">
+                        <input type="file" name="licenseFront" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".jpg,.jpeg,.png,.pdf" onchange="showFileName(this, 'lbl-license-front')">
+                        <div class="w-12 h-12 bg-bg rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-cloud-upload-alt text-primary text-xl"></i>
+                        </div>
+                        <p class="text-sm text-white font-medium" id="lbl-license-front">Click to upload</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="max-w-4xl mx-auto mt-8 text-right">
+            <button type="submit" class="btn-luxury shadow-lg shadow-primary/20">
+                Submit for Verification
+            </button>
+        </div>
+    }
+</div>
+
+<script>
+    function showFileName(input, labelId) {
+        if (input.files && input.files[0]) {
+            document.getElementById(labelId).innerText = input.files[0].name;
+            document.getElementById(labelId).classList.add("text-primary");
+        }
+    }
+</script>

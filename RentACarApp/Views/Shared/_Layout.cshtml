@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - PakLuxe Rentals</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: { bg: '#0B0F19', card: '#111827', primary: '#2563EB', primaryHover: '#1D4ED8', text: '#F3F4F6', muted: '#9CA3AF' }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- 1. GLOBAL CURSOR FIX (Hide Default Hand/Arrow) --- */
+        * {
+            cursor: none !important; /* Force hide system cursor everywhere */
+        }
+
+        /* --- 2. CUSTOM SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2563EB;
+            border-radius: 10px;
+            border: 2px solid #0B0F19;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #1D4ED8;
+            }
+
+        /* --- 3. CUSTOM CURSOR STYLES --- */
+        body {
+            background-color: #0B0F19;
+            color: #F3F4F6;
+        }
+
+        /* The Dot (Sharp Blue) */
+        .cursor-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #2563EB; /* Blue Color */
+            box-shadow: 0 0 10px #2563EB; /* Glow Effect */
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 99999; /* Always on top */
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        /* The Circle Outline (Blue Ring) */
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(37, 99, 235, 0.6); /* Blue Border */
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, border-color 0.2s, background-color 0.2s, top 0.1s, left 0.1s;
+        }
+
+        /* HOVER EFFECT (When over buttons/links) */
+        body.hovering .cursor-dot {
+            transform: translate(-50%, -50%) scale(1.5);
+            background-color: #60A5FA; /* Lighter Blue on Hover */
+            box-shadow: 0 0 15px #60A5FA;
+        }
+
+        body.hovering .cursor-outline {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(37, 99, 235, 0.15); /* Slight Blue Fill */
+            border-color: #60A5FA;
+        }
+
+        /* Dropdown Fix */
+        select option {
+            background-color: #111827 !important;
+            color: #F3F4F6 !important;
+            padding: 10px;
+        }
+
+        /* Navbar Animation */
+        .nav-item {
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+            .nav-item::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 0;
+                background-color: #2563EB;
+                transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .nav-item:hover::after {
+                width: 100%;
+            }
+
+            .nav-item:hover {
+                color: #ffffff !important;
+            }
+
+        /* Button Styles */
+        .btn-luxury {
+            padding: 12px 28px;
+            border-radius: 999px;
+            background: #2563EB;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+            border: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+            .btn-luxury:hover {
+                background: #1D4ED8;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
+            }
+
+        .btn-ghost {
+            padding: 12px 28px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            background: transparent;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .btn-ghost:hover {
+                background: rgba(37, 99, 235, 0.1);
+                border-color: #2563EB;
+                color: #2563EB;
+            }
+
+        /* Input & Card */
+        .car-card {
+            border-radius: 20px;
+            overflow: hidden;
+            background: #111827;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+            .car-card:hover {
+                transform: translateY(-8px);
+                border-color: rgba(37, 99, 235, 0.5);
+                box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            }
+
+        .input-luxury {
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 24px;
+            color: white;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+            .input-luxury:hover {
+                border-color: rgba(255, 255, 255, 0.3);
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+            .input-luxury:focus {
+                border-color: #2563EB;
+                box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+                outline: none;
+                background: rgba(255, 255, 255, 0.08);
+            }
+
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #0B0F19;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased">
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div id="preloader">
+        <div class="flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-white font-medium tracking-widest text-sm uppercase">Loading Luxury</span>
+        </div>
+    </div>
+
+    <nav class="fixed w-full z-50 transition-all duration-500 bg-bg/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-24">
+                <a href="@Url.Action("Index", "Home")" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20 transition-transform duration-500 group-hover:scale-110">
+                        <i class="fas fa-car text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-wide text-white group-hover:text-primary transition-colors">PakLuxe</span>
+                </a>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="@Url.Action("Index", "Home")" class="text-sm font-medium text-muted nav-item">Home</a>
+                    <a href="@Url.Action("Index", "Fleet")" class="text-sm font-medium text-muted nav-item">Our Fleet</a>
+                    <a href="@Url.Action("About", "Home")" class="text-sm font-medium text-muted nav-item">About Us</a>
+                    <a href="@Url.Action("Contact", "Home")" class="text-sm font-medium text-muted nav-item">Contact</a>
+                </div>
+                <div class="hidden md:flex items-center gap-4">
+                    @if (Session["UserId"] != null)
+                    {
+                        <div class="flex items-center gap-4">
+                            <span class="text-sm font-medium text-white">Hi, <span class="text-primary font-bold">@Session["UserName"]</span></span>
+                            <a href="@Url.Action("Logout", "Account")" class="btn-ghost px-5 py-2 text-xs border-red-500/30 text-red-400 hover:bg-red-500 hover:text-white hover:border-red-500">Logout</a>
+                            <a href="@Url.Action("Index", Session["UserRole"]?.ToString() == "Admin" ? "Admin" : "Dashboard")" class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white shadow-lg hover:scale-110 transition-transform overflow-hidden border-2 border-white/10">
+                                @if (Session["UserImage"] != null && !string.IsNullOrEmpty(Session["UserImage"].ToString()))
+                                {
+                                    <img src="@Url.Content("~" + Session["UserImage"])?t=@DateTime.Now.Ticks" class="w-full h-full object-cover">
+                                }
+                                else
+                                { <i class="fas fa-user"></i>}
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="text-sm font-bold text-white hover:text-primary transition-colors px-4">Log In</a>
+                        <a href="@Url.Action("Register", "Account")" class="btn-luxury text-sm">Sign Up</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-24">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-card border-t border-white/5 pt-16 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <h4 class="text-xl font-bold text-white mb-2">PakLuxe Rentals</h4>
+                    <p class="text-muted text-sm">Experience the thrill of luxury across Pakistan.</p>
+                </div>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-white transition-all"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-white transition-all"><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+            <div class="border-t border-white/5 mt-10 pt-6 text-center text-xs text-muted">
+                &copy; @DateTime.Now.Year PakLuxe Rentals.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Move Dot Immediately
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Move Outline with slight delay (Smoothness)
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover Effect on Links & Buttons
+        const clickables = document.querySelectorAll('a, button, input, select, textarea, .cursor-pointer');
+        clickables.forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        // Preloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => { preloader.style.display = 'none'; }, 600);
+            }, 800);
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof flatpickr !== 'undefined') {
+                flatpickr(".datepicker", { theme: "dark", minDate: "today", disableMobile: "true" });
+            }
+        });
+    </script>
+</body>
+</html>
